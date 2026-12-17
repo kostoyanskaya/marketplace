@@ -1,0 +1,18 @@
+[Unit]
+Description=Marketplace analytics (FastAPI)
+After=network.target
+
+[Service]
+User=mpapp
+Group=mpapp
+WorkingDirectory=/opt/mp-analytics/backend
+EnvironmentFile=/opt/mp-analytics/backend/.env
+# Один процесс: SQLite не любит параллельную запись.
+ExecStart=/opt/mp-analytics/backend/.venv/bin/gunicorn app.main:app \
+  -k uvicorn.workers.UvicornWorker -w 1 -b 127.0.0.1:8000 \
+  --timeout 300
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
